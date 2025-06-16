@@ -1,7 +1,11 @@
 /* You can customize this later */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  background-color: #f4f4f4;
+  font-family: sans-serif;
+  background-color: white;
 }
 
