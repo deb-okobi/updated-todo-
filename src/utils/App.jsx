@@ -1,6 +1,6 @@
 // src/App.jsx
 import { Routes, Route } from "react-router-dom";
-import TodoList from "../pages/Todolist"
+import TodoList from "../pages/Todolist";
 // import TodoDetail from "../pages/Todolist";
 // import NotFound from "../pages/Notfound";
 // import { ErrorBoundary } from "../components/Errorboundary";
