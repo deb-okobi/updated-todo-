@@ -1,17 +1,22 @@
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchTodos } from "../utils/api";
+import { fetchTodos, Todo } from "../utils/api"; // ✅ Import Todo correctly
 import Pagination from "../components/Pagination";
-
+import ChatGPT from "./chatGPT";
+import { Link } from "react-router-dom";
 import TodoItem from "../components/TodoItem";
-
-
+import Navbar from "../components/Navbar"; // ✅ Added Navbar
 
 export default function TodoList() {
-  const { data = [], isLoading , error} = useQuery({queryKey: ['todos'], queryFn: fetchTodos});
-  const [todos, setTodos] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  // ✅ Type inference works automatically now (no <Todo[]> needed)
+  const { data = [], isLoading, error } = useQuery({
+    queryKey: ["todos"],
+    queryFn: fetchTodos,
+  });
+
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const itemsPerPage = 10;
 
   useEffect(() => {
@@ -20,18 +25,20 @@ export default function TodoList() {
 
   const indexOfLast = currentPage * itemsPerPage;
   const indexOfFirst = indexOfLast - itemsPerPage;
-  const filteredTodos = todos.filter(todo =>
+
+  const filteredTodos = todos.filter((todo) =>
     todo.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
   const currentTodos = filteredTodos.slice(indexOfFirst, indexOfLast);
 
-  const handleDelete = (id) => {
-    setTodos(todos.filter(todo => todo.id !== id));
+  const handleDelete = (id: number) => {
+    setTodos(todos.filter((todo) => todo.id !== id));
   };
 
-  const handleEdit = (id, newTitle) => {
+  const handleEdit = (id: number, newTitle: string) => {
     setTodos(
-      todos.map(todo =>
+      todos.map((todo) =>
         todo.id === id ? { ...todo, title: newTitle } : todo
       )
     );
@@ -42,7 +49,14 @@ export default function TodoList() {
 
   return (
     <div className="p-6 max-w-2xl mx-auto">
+      <Navbar />
+      <div className="text-center mt-6">
+  <ChatGPT />
+</div>
+
+
       <h1 className="text-xl font-bold mb-4">Todo List</h1>
+
       <input
         type="text"
         placeholder="Search todos..."
@@ -51,17 +65,35 @@ export default function TodoList() {
         className="w-full border rounded p-2 mb-4 outline-none"
       />
 
-      {currentTodos.map(todo => (
+      {currentTodos.map((todo) => (
         <TodoItem
           key={todo.id}
           todo={todo}
           onDelete={handleDelete}
           onEdit={handleEdit}
+          onToggle={() => {}} // ✅ Optional if you haven’t added toggle yet
         />
       ))}
-      {currentTodos.map(todo => <TodoItem key={todo.id} todo={todo} />)}
+
+      <div className="text-center">
+        <Link to="/chatgpt">
+          <button
+            style={{
+              marginTop: "20px",
+              padding: "10px 15px",
+              background: "#4B7BEC",
+              borderRadius: "8px",
+              color: "#fff",
+              fontSize: "16px",
+            }}
+          >
+            Chat With AI 🤖
+          </button>
+        </Link>
+      </div>
+
       <Pagination
-        totalItems={data.length}
+        totalItems={filteredTodos.length}
         itemsPerPage={itemsPerPage}
         currentPage={currentPage}
         onPageChange={setCurrentPage}

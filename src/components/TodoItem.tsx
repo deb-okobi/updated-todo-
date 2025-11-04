@@ -1,18 +1,26 @@
 import { useState } from "react";
 import { Trash2, Edit2, Check, X, ChevronRight } from "lucide-react";
+import { Todo } from "../utils/api";
 
-function TodoItem({ todo, onDelete, onEdit, onToggle }) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [editText, setEditText] = useState(todo.title);
+interface TodoItemProps {
+  todo: Todo;
+  onDelete: (id: number) => void;
+  onEdit: (id: number, newTitle: string) => void;
+  onToggle: (id: number) => void;
+}
 
-  const handleSave = () => {
+const TodoItem: React.FC<TodoItemProps> = ({ todo, onDelete, onEdit, onToggle }) => {
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [editText, setEditText] = useState<string>(todo.title);
+
+  const handleSave = (): void => {
     if (editText.trim() && editText !== todo.title) {
       onEdit(todo.id, editText.trim());
     }
     setIsEditing(false);
   };
 
-  const handleKeyPress = (e) => {
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>): void => {
     if (e.key === "Enter") handleSave();
     if (e.key === "Escape") {
       setEditText(todo.title);
@@ -93,6 +101,6 @@ function TodoItem({ todo, onDelete, onEdit, onToggle }) {
       </div>
     </div>
   );
-}
+};
 
 export default TodoItem;
